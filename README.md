@@ -203,21 +203,21 @@ metricflow-analytics/
 
 This project demonstrates proficiency in:
 
-- **Analytics Engineering**: dbt modeling best practices, star schema + data vault hybrid, semantic layer
+- **Analytics Engineering**: dbt modeling best practices, staging, intermediate and marts layers, star schema
 - **Product Analytics**: Funnel analysis, feature adoption, engagement scoring, north star metrics
 - **Revenue Intelligence**: MRR decomposition, cohort LTV, subscription economics
-- **Predictive Analytics**: Churn prediction, LTV forecasting, anomaly detection with interpretability
-- **Data Quality**: 100+ automated tests, freshness monitoring, data contracts
+- **Predictive Analytics**: Churn prediction, first-year LTV prediction and anomaly detection, with features split in time from labels
+- **Data Quality**: 67 dbt tests, run in CI on every pull request
 - **Modern Data Stack**: DuckDB, dbt, Evidence.dev, Parquet columnar storage
 - **Software Engineering**: Type hints, tests, Docker, CI/CD, pre-commit hooks
 
 ## 📝 Resume Bullet Points
 
-> • Architected MetricFlow, a production-grade analytics platform with 34 dbt models across staging, intermediate, and marts layers, processing 10M+ rows of SaaS data with 100+ automated tests and full documentation
+> • Architected MetricFlow, an analytics platform with 31 dbt models across staging, intermediate, marts and advanced layers, processing 19M+ rows of synthetic SaaS data with 67 automated dbt tests and full documentation
 >
-> • Built a churn prediction pipeline (XGBoost, 89% AUC) and LTV regression model (0.82 R²) with SHAP interpretability, integrated into dbt DAG for proactive customer retention
+> • Built a churn prediction pipeline (XGBoost, 0.95 cross-validated AUC) and a first-year LTV regression model (0.82 cross-validated R²), with features split in time from labels, integrated into the dbt DAG for proactive customer retention
 >
-> • Deployed Evidence.dev dashboards with MRR waterfall decomposition, cohort retention heatmaps, and funnel diagnostics; implemented CI/CD via GitHub Actions with data quality gates
+> • Built Evidence.dev dashboards with MRR waterfall decomposition, cohort retention heatmaps, and funnel diagnostics; implemented CI via GitHub Actions that builds every dbt model, runs every test and runs the ML pipeline
 
 ---
 
