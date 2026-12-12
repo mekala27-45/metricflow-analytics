@@ -13,7 +13,7 @@
 
 <br/>
 
-**MetricFlow** is an end-to-end analytics intelligence platform built for a simulated SaaS company with 50K+ users. It demonstrates production-grade analytics engineering, predictive ML, and executive dashboarding — the exact stack used by companies like Spotify, Airbnb, and Stripe.
+**MetricFlow** is an end-to-end analytics project built on a simulated SaaS company. A Python generator writes the raw data, dbt models it in DuckDB, five ML models score it, and Evidence.dev pages present it. The generator defaults to 50,000 users.
 
 [Architecture](#-architecture) · [Data Models](#-data-models) · [ML Pipeline](#-ml-pipeline) · [Dashboards](#-dashboards) · [Quick Start](#-quick-start)
 
@@ -31,7 +31,7 @@
 │  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────────┐  │
 │  │  Data     │    │  DuckDB  │    │   dbt    │    │  Evidence.dev│  │
 │  │Generator  │───▶│Warehouse │───▶│  Core    │───▶│  Dashboards  │  │
-│  │(Python)   │    │(Parquet) │    │(30+ mdls)│    │  (6 pages)   │  │
+│  │(Python)   │    │(Parquet) │    │(31 mdls) │    │  (6 pages)   │  │
 │  └──────────┘    └──────────┘    └──────────┘    └──────────────┘  │
 │       │                               │                             │
 │       │          ┌──────────┐         │          ┌──────────────┐  │
@@ -73,36 +73,38 @@ Raw Events (10M+ rows)
 
 ## 📊 Data Models
 
-**34 dbt models** across 4 layers:
+**31 dbt models** across 4 layers:
 
 | Layer | Models | Purpose |
 |-------|--------|---------|
 | **Staging** (6) | `stg_users`, `stg_events`, `stg_subscriptions`, `stg_payments`, `stg_sessions`, `stg_marketing_touches` | Clean, typed, deduplicated source data |
 | **Intermediate** (6) | `int_sessions_enriched`, `int_revenue_normalized`, `int_events_enriched`, `int_user_lifecycle`, `int_marketing_attributed`, `int_subscription_periods` | Business logic, joins, enrichment |
-| **Marts** (12) | Product analytics, Revenue intelligence, Growth metrics, Marketing ROI, Customer health, Experimentation | Business-ready fact & dimension tables |
-| **Advanced** (10) | Cohort retention, Funnel analysis, LTV prediction, RFM segmentation, Churn scoring, Survival curves, MRR waterfall, North star metrics, Feature adoption, Anomaly flags | Deep analytical models |
+| **Marts** (11) | `dim_users`, `fct_signups`, `fct_activation`, `fct_daily_active_users`, `fct_feature_adoption`, `fct_mrr`, `fct_mrr_waterfall`, `fct_payments`, `fct_channel_performance`, `fct_health_scores`, `fct_experiment_results` | Business-ready fact & dimension tables |
+| **Advanced** (8) | `cohort_retention`, `funnel_analysis`, `rfm_segmentation`, `subscription_survival`, `north_star_metrics`, `anomaly_flags`, `churn_features`, `ltv_features` | Analysis tables and ML feature tables |
 
 ### Key Metrics Computed
 - **MRR/ARR** with expansion, contraction, new, churned decomposition
-- **Cohort retention** curves with statistical significance
-- **Customer LTV** using probabilistic modeling
+- **Cohort retention** curves by signup month
+- **Customer LTV** features from early activity
 - **Funnel conversion** with stage-level drop-off analysis
 - **Feature adoption** tracking across user segments
-- **North Star Metric** framework with driver tree
+- **North Star Metric** tracking
 
 ## 🤖 ML Pipeline
 
-Five production ML models with full interpretability:
+Five models, run with `python -m ml_pipeline.run_all`. Each writes its metrics to `ml_pipeline/outputs/` and its scores back to DuckDB.
 
-| Model | Algorithm | Performance | Purpose |
-|-------|-----------|-------------|---------|
-| **Churn Prediction** | XGBoost | 89% AUC | Identify at-risk customers |
-| **LTV Regression** | Gradient Boosting | 0.82 R² | Forecast customer lifetime value |
-| **User Segmentation** | K-Means + PCA | 5 clusters, silhouette 0.64 | Behavioral customer segments |
-| **Revenue Anomaly** | Isolation Forest | 94% precision | Detect revenue irregularities |
-| **User Forecasting** | Prophet | MAPE 8.2% | Forecast active user growth |
+Results from one run on generated data with 5,000 users (19.1M rows), Dec 12, 2026:
 
-All models include SHAP-based feature importance explanations.
+| Model | Algorithm | Metric the code reports | Result | Purpose |
+|-------|-----------|-------------------------|--------|---------|
+| **Churn Prediction** | XGBoost | 5-fold CV ROC-AUC | 1.00, see note | Identify at-risk customers |
+| **LTV Regression** | Gradient Boosting | 5-fold CV R² | 0.99, see note | Estimate customer lifetime value |
+| **User Segmentation** | K-Means + PCA | Silhouette score | 0.52 with 5 clusters | Behavioral customer segments |
+| **Revenue Anomaly** | Isolation Forest | Share of days flagged | 3.0% (43 of 1,434 days) | Flag unusual revenue days |
+| **User Forecasting** | Prophet | MAPE on the last 30 days | 1.1% | Forecast daily active users |
+
+The churn and LTV scores are too good to trust. The churn label comes from days since last activity, and that value is also a feature. The LTV target is lifetime revenue, and total payments is a feature. Both models need features cut off before the label window before their scores mean anything. The anomaly model has no labels, so it reports how many days it flags, not a precision. The data is synthetic, so the numbers will move with the user count and the generator settings.
 
 ## 📈 Dashboards
 
@@ -113,7 +115,7 @@ Six Evidence.dev analytics storytelling dashboards:
 3. **Revenue Deep-Dive** — MRR waterfall, ARPU trends, plan mix analysis
 4. **Funnel Diagnostics** — Conversion funnels, drop-off analysis, A/B impact
 5. **Product Adoption** — Feature usage, adoption curves, engagement scoring
-6. **Churn Early Warning** — Risk scores, SHAP explanations, intervention triggers
+6. **Churn Early Warning** — Risk scores, intervention triggers
 
 ## 🚀 Quick Start
 
@@ -125,14 +127,19 @@ Six Evidence.dev analytics storytelling dashboards:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/metricflow-analytics.git
+git clone https://github.com/mekala27-45/metricflow-analytics.git
 cd metricflow-analytics
 
 # Install dependencies
 pip install -e ".[dev]"
 
-# Generate synthetic data (10M+ rows)
+# Generate synthetic data and load it into DuckDB
+# The default 50,000 users needs more than 16 GB of memory.
+# CI_NUM_USERS=5000 gives 19.1M rows in about 3 minutes and peaks near 9 GB.
+# CI uses CI_NUM_USERS=500.
+export CI_NUM_USERS=5000
 python -m data_generator.generate
+python scripts/load_to_duckdb.py
 
 # Run dbt pipeline
 cd dbt_metricflow
@@ -141,17 +148,17 @@ dbt seed
 dbt run
 dbt test
 
-# Run ML pipeline
-cd ../ml_pipeline
-python run_all.py
+# Run ML pipeline (from the repo root)
+cd ..
+python -m ml_pipeline.run_all
 
 # Launch dashboards
-cd ../evidence_dashboards
+cd evidence_dashboards
 npm install
 npm run dev
 ```
 
-### Docker (Recommended)
+### Docker
 
 ```bash
 docker-compose up --build
@@ -160,20 +167,18 @@ docker-compose up --build
 
 ## 🛡 Data Quality
 
-- **100+ dbt tests** including schema, data, and custom tests
-- **Source freshness** monitoring with alerting thresholds
-- **Data contracts** with column-level assertions
-- **Anomaly detection** on key business metrics
-- Custom generic tests for metric validation
+- **67 dbt tests** across schema tests, 3 singular tests and 2 custom generic tests
+- **CI** generates data, builds every model, runs every dbt test, runs the ML pipeline and runs the Python tests on each pull request
+- **Anomaly detection** on daily revenue
 
 ## 📁 Project Structure
 
 ```
 metricflow-analytics/
 ├── data_generator/           # Realistic SaaS data generation
-│   ├── generate.py           # Main generator (50K users, 10M+ events)
+│   ├── generate.py           # Main generator (50K users by default)
 │   └── config.py             # Generation parameters
-├── dbt_metricflow/           # dbt project (34 models)
+├── dbt_metricflow/           # dbt project (31 models)
 │   ├── models/
 │   │   ├── staging/          # Source cleaning & typing
 │   │   ├── intermediate/     # Business logic & enrichment
