@@ -4,7 +4,7 @@ sessions as (
     select user_id, avg(duration_seconds) as avg_session_duration,
         count(*) as session_count_30d
     from {{ ref('stg_sessions') }}
-    where session_date >= current_date - interval '30 days'
+    where session_date >= {{ as_of_date() }} - interval '30 days'
     group by 1
 )
 select

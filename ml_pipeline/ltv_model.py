@@ -29,9 +29,8 @@ def load_features() -> pd.DataFrame:
 
 def prepare_data(df: pd.DataFrame) -> tuple:
     feature_cols = [
-        "engagement_score", "total_payments", "active_days_first_30",
-        "events_first_30", "unique_features_first_30",
-        "avg_session_seconds", "total_sessions",
+        "active_days_first_30", "events_first_30", "unique_features_first_30",
+        "avg_session_seconds", "sessions_first_30",
     ]
 
     # Encode categoricals
@@ -42,7 +41,8 @@ def prepare_data(df: pd.DataFrame) -> tuple:
     feature_cols += ["channel_encoded", "size_encoded"]
 
     X = df[feature_cols].fillna(0)
-    y = df["lifetime_revenue"].clip(lower=0)  # no negative LTV
+    # Revenue in the first year, predicted from the first 30 days
+    y = df["revenue_first_365"].clip(lower=0)
 
     return X, y, feature_cols
 
@@ -74,7 +74,7 @@ def run() -> dict:
 
     print("💰 LTV Prediction Pipeline")
     df = load_features()
-    print(f"  Dataset: {len(df):,} users | Median LTV: ${df['lifetime_revenue'].median():,.0f}")
+    print(f"  Dataset: {len(df):,} users | Median first-year revenue: ${df['revenue_first_365'].median():,.0f}")
 
     X, y, feature_cols = prepare_data(df)
     model, metrics, y_pred = train_model(X, y)
