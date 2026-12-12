@@ -13,10 +13,10 @@ import duckdb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    classification_report, roc_auc_score, precision_recall_curve, average_precision_score,
+    average_precision_score,
+    roc_auc_score,
 )
 from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.preprocessing import LabelEncoder
 from xgboost import XGBClassifier
 
 DB_PATH = "data/metricflow.duckdb"

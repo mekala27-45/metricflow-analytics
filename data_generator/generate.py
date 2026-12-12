@@ -7,7 +7,6 @@ Produces Parquet files optimized for DuckDB analytics.
 from __future__ import annotations
 
 import hashlib
-import os
 import random
 import uuid
 from datetime import date, datetime, timedelta
@@ -17,7 +16,6 @@ import numpy as np
 import pandas as pd
 from faker import Faker
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn
 
 from data_generator.config import GeneratorConfig
 
