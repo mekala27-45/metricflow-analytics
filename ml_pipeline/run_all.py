@@ -1,5 +1,7 @@
 """Run all ML pipelines sequentially."""
 
+import sys
+
 from ml_pipeline.churn_model import run as run_churn
 from ml_pipeline.ltv_model import run as run_ltv
 from ml_pipeline.segmentation import run as run_segmentation
@@ -35,6 +37,9 @@ def main():
         status = "✅" if "error" not in metrics else "❌"
         print(f"  {status} {name}: {metrics}")
 
+    failed = [name for name, metrics in results.items() if "error" in metrics]
+    return 1 if failed else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
