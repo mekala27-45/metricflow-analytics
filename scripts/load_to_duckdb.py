@@ -1,6 +1,7 @@
 """Load Parquet files into DuckDB for dbt."""
-import duckdb
 from pathlib import Path
+
+import duckdb
 
 DB_PATH = "data/metricflow.duckdb"
 RAW_DIR = Path("data/raw")

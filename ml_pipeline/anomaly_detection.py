@@ -1,11 +1,11 @@
 """MetricFlow — Revenue Anomaly Detection using Isolation Forest."""
 
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 import duckdb
-import numpy as np
-import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 

@@ -8,8 +8,6 @@ import json
 from pathlib import Path
 
 import duckdb
-import numpy as np
-import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_score
