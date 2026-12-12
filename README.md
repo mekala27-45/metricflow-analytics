@@ -98,13 +98,13 @@ Results from one run on generated data with 5,000 users (19.1M rows), Dec 12, 20
 
 | Model | Algorithm | Metric the code reports | Result | Purpose |
 |-------|-----------|-------------------------|--------|---------|
-| **Churn Prediction** | XGBoost | 5-fold CV ROC-AUC | 1.00, see note | Identify at-risk customers |
-| **LTV Regression** | Gradient Boosting | 5-fold CV R² | 0.99, see note | Estimate customer lifetime value |
+| **Churn Prediction** | XGBoost | 5-fold CV ROC-AUC, CV average precision | 0.95 AUC, 0.66 AP at a 1.0% churn rate | Flag active users likely to go quiet next month |
+| **LTV Regression** | Gradient Boosting | 5-fold CV R² | 0.82 | Predict first-year revenue from the first 30 days |
 | **User Segmentation** | K-Means + PCA | Silhouette score | 0.52 with 5 clusters | Behavioral customer segments |
 | **Revenue Anomaly** | Isolation Forest | Share of days flagged | 3.0% (43 of 1,434 days) | Flag unusual revenue days |
 | **User Forecasting** | Prophet | MAPE on the last 30 days | 1.1% | Forecast daily active users |
 
-The churn and LTV scores are too good to trust. The churn label comes from days since last activity, and that value is also a feature. The LTV target is lifetime revenue, and total payments is a feature. Both models need features cut off before the label window before their scores mean anything. The anomaly model has no labels, so it reports how many days it flags, not a precision. The data is synthetic, so the numbers will move with the user count and the generator settings.
+Both supervised models keep features and labels apart in time. Churn features stop 30 days before the as-of date, and the label is whether a user who was active in the month before that cutoff had no events in the 30 days after it. The LTV model sees only a user's first 30 days and predicts revenue in their first 365, for users who signed up at least a year before the as-of date. The churn run had 38 churners among 3,757 users, so its AUC moves by about 0.03 between folds. The anomaly model has no labels, so it reports how many days it flags, not a precision. The data is synthetic, so the numbers will move with the user count and the generator settings.
 
 ## 📈 Dashboards
 
