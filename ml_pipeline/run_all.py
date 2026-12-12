@@ -26,7 +26,7 @@ def main():
         print(f"\n{'─' * 50}")
         try:
             results[name] = runner()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - report each model and keep going
             print(f"  ❌ {name} failed: {e}")
             results[name] = {"error": str(e)}
 
