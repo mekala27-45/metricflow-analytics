@@ -15,7 +15,7 @@ cleaned as (
         lower(trim(billing_interval)) as billing_interval,
         -- derived
         case
-            when ended_at is null then current_date - cast(started_at as date)
+            when ended_at is null then {{ as_of_date() }} - cast(started_at as date)
             else cast(ended_at as date) - cast(started_at as date)
         end as duration_days,
         ended_at is null as is_active

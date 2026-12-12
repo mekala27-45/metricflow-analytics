@@ -7,7 +7,7 @@ events_recent as (
         count(distinct event_type) as unique_events_14d,
         count(case when event_type = 'support_ticket_opened' then 1 end) as support_tickets_14d
     from {{ ref('stg_events') }}
-    where event_date >= current_date - interval '14 days'
+    where event_date >= {{ as_of_date() }} - interval '14 days'
     group by 1
 ),
 sub_history as (
