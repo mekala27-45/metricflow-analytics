@@ -40,6 +40,7 @@ def run() -> dict:
     X_scaled = scaler.fit_transform(X)
 
     model = IsolationForest(contamination=0.03, random_state=42, n_estimators=200)
+    model.fit(X_scaled)
     df["anomaly_score"] = model.decision_function(X_scaled)
     df["is_anomaly"] = model.predict(X_scaled) == -1
 
@@ -47,7 +48,7 @@ def run() -> dict:
     metrics = {
         "total_days": len(df),
         "anomalies_detected": int(n_anomalies),
-        "anomaly_rate": round(n_anomalies / len(df), 4),
+        "anomaly_rate": round(float(n_anomalies / len(df)), 4),
     }
 
     # Save
