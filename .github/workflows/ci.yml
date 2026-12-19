@@ -40,5 +40,8 @@ jobs:
           dbt run
           dbt test
 
+      - name: Run ML pipeline
+        run: python -m ml_pipeline.run_all
+
       - name: Run Python tests
         run: python -m pytest tests/ -v --tb=short
