@@ -1,6 +1,6 @@
 """
 MetricFlow — Churn Prediction Model
-XGBoost classifier with SHAP interpretability.
+XGBoost classifier. Features stop at a cutoff date; the label is the month after it.
 Reads feature table from DuckDB, trains model, writes predictions back.
 """
 
@@ -13,7 +13,6 @@ import duckdb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    average_precision_score,
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedKFold, cross_val_score
@@ -35,7 +34,7 @@ def prepare_data(df: pd.DataFrame) -> tuple:
     """Prepare features and target."""
     feature_cols = [
         "days_inactive", "total_events", "total_active_days", "active_weeks",
-        "health_score", "sessions_last_30d", "events_last_14d",
+        "sessions_last_30d", "events_last_14d",
         "unique_events_14d", "support_tickets_14d",
         "subscription_changes", "downgrades",
     ]
@@ -63,6 +62,7 @@ def train_model(X: pd.DataFrame, y: pd.Series) -> tuple:
     # Cross-validation
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     cv_scores = cross_val_score(model, X, y, cv=cv, scoring="roc_auc")
+    cv_ap = cross_val_score(model, X, y, cv=cv, scoring="average_precision")
 
     # Fit on full data
     model.fit(X, y)
@@ -72,7 +72,8 @@ def train_model(X: pd.DataFrame, y: pd.Series) -> tuple:
         "cv_auc_mean": round(float(np.mean(cv_scores)), 4),
         "cv_auc_std": round(float(np.std(cv_scores)), 4),
         "train_auc": round(float(roc_auc_score(y, y_proba)), 4),
-        "avg_precision": round(float(average_precision_score(y, y_proba)), 4),
+        "cv_avg_precision": round(float(np.mean(cv_ap)), 4),
+        "base_rate": round(float(y.mean()), 4),
     }
 
     return model, metrics, y_proba
@@ -118,7 +119,7 @@ def run() -> dict:
     model, metrics, y_proba = train_model(X, y)
 
     print(f"  ✓ CV AUC: {metrics['cv_auc_mean']:.4f} (±{metrics['cv_auc_std']:.4f})")
-    print(f"  ✓ Avg Precision: {metrics['avg_precision']:.4f}")
+    print(f"  ✓ CV Avg Precision: {metrics['cv_avg_precision']:.4f} (base rate {metrics['base_rate']:.1%})")
 
     importance = compute_feature_importance(model, feature_cols)
     print("\n  Feature Importance:")

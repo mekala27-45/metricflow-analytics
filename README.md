@@ -98,13 +98,13 @@ Results from one run on generated data with 5,000 users (19.1M rows), Dec 12, 20
 
 | Model | Algorithm | Metric the code reports | Result | Purpose |
 |-------|-----------|-------------------------|--------|---------|
-| **Churn Prediction** | XGBoost | 5-fold CV ROC-AUC | 1.00, see note | Identify at-risk customers |
-| **LTV Regression** | Gradient Boosting | 5-fold CV R² | 0.99, see note | Estimate customer lifetime value |
+| **Churn Prediction** | XGBoost | 5-fold CV ROC-AUC, CV average precision | 0.95 AUC, 0.66 AP at a 1.0% churn rate | Flag active users likely to go quiet next month |
+| **LTV Regression** | Gradient Boosting | 5-fold CV R² | 0.82 | Predict first-year revenue from the first 30 days |
 | **User Segmentation** | K-Means + PCA | Silhouette score | 0.52 with 5 clusters | Behavioral customer segments |
 | **Revenue Anomaly** | Isolation Forest | Share of days flagged | 3.0% (43 of 1,434 days) | Flag unusual revenue days |
 | **User Forecasting** | Prophet | MAPE on the last 30 days | 1.1% | Forecast daily active users |
 
-The churn and LTV scores are too good to trust. The churn label comes from days since last activity, and that value is also a feature. The LTV target is lifetime revenue, and total payments is a feature. Both models need features cut off before the label window before their scores mean anything. The anomaly model has no labels, so it reports how many days it flags, not a precision. The data is synthetic, so the numbers will move with the user count and the generator settings.
+Both supervised models keep features and labels apart in time. Churn features stop 30 days before the as-of date, and the label is whether a user who was active in the month before that cutoff had no events in the 30 days after it. The LTV model sees only a user's first 30 days and predicts revenue in their first 365, for users who signed up at least a year before the as-of date. The churn run had 38 churners among 3,757 users, so its AUC moves by about 0.03 between folds. The anomaly model has no labels, so it reports how many days it flags, not a precision. The data is synthetic, so the numbers will move with the user count and the generator settings.
 
 ## 📈 Dashboards
 
@@ -203,21 +203,21 @@ metricflow-analytics/
 
 This project demonstrates proficiency in:
 
-- **Analytics Engineering**: dbt modeling best practices, star schema + data vault hybrid, semantic layer
+- **Analytics Engineering**: dbt modeling best practices, staging, intermediate and marts layers, star schema
 - **Product Analytics**: Funnel analysis, feature adoption, engagement scoring, north star metrics
 - **Revenue Intelligence**: MRR decomposition, cohort LTV, subscription economics
-- **Predictive Analytics**: Churn prediction, LTV forecasting, anomaly detection with interpretability
-- **Data Quality**: 100+ automated tests, freshness monitoring, data contracts
+- **Predictive Analytics**: Churn prediction, first-year LTV prediction and anomaly detection, with features split in time from labels
+- **Data Quality**: 67 dbt tests, run in CI on every pull request
 - **Modern Data Stack**: DuckDB, dbt, Evidence.dev, Parquet columnar storage
 - **Software Engineering**: Type hints, tests, Docker, CI/CD, pre-commit hooks
 
 ## 📝 Resume Bullet Points
 
-> • Architected MetricFlow, a production-grade analytics platform with 34 dbt models across staging, intermediate, and marts layers, processing 10M+ rows of SaaS data with 100+ automated tests and full documentation
+> • Architected MetricFlow, an analytics platform with 31 dbt models across staging, intermediate, marts and advanced layers, processing 19M+ rows of synthetic SaaS data with 67 automated dbt tests and full documentation
 >
-> • Built a churn prediction pipeline (XGBoost, 89% AUC) and LTV regression model (0.82 R²) with SHAP interpretability, integrated into dbt DAG for proactive customer retention
+> • Built a churn prediction pipeline (XGBoost, 0.95 cross-validated AUC) and a first-year LTV regression model (0.82 cross-validated R²), with features split in time from labels, integrated into the dbt DAG for proactive customer retention
 >
-> • Deployed Evidence.dev dashboards with MRR waterfall decomposition, cohort retention heatmaps, and funnel diagnostics; implemented CI/CD via GitHub Actions with data quality gates
+> • Built Evidence.dev dashboards with MRR waterfall decomposition, cohort retention heatmaps, and funnel diagnostics; implemented CI via GitHub Actions that builds every dbt model, runs every test and runs the ML pipeline
 
 ---
 
