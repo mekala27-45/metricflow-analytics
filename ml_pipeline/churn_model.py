@@ -13,7 +13,6 @@ import duckdb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    average_precision_score,
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedKFold, cross_val_score
