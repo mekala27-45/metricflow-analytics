@@ -1,7 +1,6 @@
 """Tests for data generator."""
-import pandas as pd
 from data_generator.config import GeneratorConfig
-from data_generator.generate import generate_users, generate_subscriptions
+from data_generator.generate import generate_subscriptions, generate_users
 
 
 def test_generate_users_count():

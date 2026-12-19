@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://python.org/)
 [![Evidence](https://img.shields.io/badge/Evidence.dev-Dashboards-4F46E5)](https://evidence.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI](https://img.shields.io/badge/CI-Passing-brightgreen?logo=github-actions&logoColor=white)](.github/workflows/ci.yml)
+[![CI](https://github.com/mekala27-45/metricflow-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/mekala27-45/metricflow-analytics/actions/workflows/ci.yml)
 
 <br/>
 

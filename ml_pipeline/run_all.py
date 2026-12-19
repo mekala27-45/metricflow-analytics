@@ -1,10 +1,10 @@
 """Run all ML pipelines sequentially."""
 
+from ml_pipeline.anomaly_detection import run as run_anomaly
 from ml_pipeline.churn_model import run as run_churn
+from ml_pipeline.forecasting import run as run_forecast
 from ml_pipeline.ltv_model import run as run_ltv
 from ml_pipeline.segmentation import run as run_segmentation
-from ml_pipeline.anomaly_detection import run as run_anomaly
-from ml_pipeline.forecasting import run as run_forecast
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
         print(f"\n{'─' * 50}")
         try:
             results[name] = runner()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - report each model and keep going
             print(f"  ❌ {name} failed: {e}")
             results[name] = {"error": str(e)}
 
